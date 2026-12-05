@@ -9,9 +9,9 @@
 /* VOICE: dry, deadpan, a matchday programme with no exclamation marks
    IDEA: a stack of programme pages you flick through until one club is left
    PICTURE: the card deck, then the club page
-   COLOUR and TYPE: pitch green ground, chalk cards, floodlight yellow accent; Big Shoulders Display + Inter
+   COLOUR and TYPE: black ground, white cards, red and green buttons; Big Shoulders Display + Inter
    LAYOUT: title, deck, controls; result replaces the deck */
-:root{color-scheme:light dark;--bg:light-dark(#1f5a3a,#0f2a1c);--card:light-dark(#fbfaf5,#f1efe6);--ink:#16231b;--chalk:#f4f1e6;--acc:#f2c230;--yes:#2e8b57;--no:#c8402e;--mut:light-dark(#cfe0d4,#9fb7a7)}
+:root{color-scheme:light;--bg:#000;--card:#fff;--ink:#000;--chalk:#fff;--acc:#000;--yes:#1f9d4c;--no:#d32f2f;--mut:#bdbdbd}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--chalk);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding-bottom:28px}
@@ -34,7 +34,7 @@ header p{margin:6px 0 0;color:var(--mut);font-size:15px}
 .card.back *{visibility:hidden}
 .card.fly{transition:transform .32s ease-out,opacity .32s}
 .card.snap{transition:transform .25s cubic-bezier(.3,1.5,.6,1)}
-.num{font-size:13px;font-weight:600;color:#5b6b60;letter-spacing:.2px}
+.num{font-size:13px;font-weight:600;color:#555;letter-spacing:.2px}
 .q{font-size:clamp(34px,9vw,44px);line-height:1.04;margin:10px 0 0;font-weight:700;text-wrap:balance}
 .stripe{position:absolute;left:0;right:0;bottom:0;height:10px;border-radius:0 0 22px 22px;background:var(--acc)}
 .stamp{position:absolute;top:24px;font:800 30px "Big Shoulders Display",sans-serif;padding:0 14px;border:4px solid;border-radius:10px;opacity:0}
@@ -50,8 +50,8 @@ header p{margin:6px 0 0;color:var(--mut);font-size:15px}
 .pyr li b{display:block;font:800 18px "Big Shoulders Display",sans-serif}
 .pyr li:nth-child(1){width:70%}.pyr li:nth-child(2){width:80%}.pyr li:nth-child(3){width:90%}.pyr li:nth-child(4){width:100%}
 .pyr li.efl{background:rgba(0,0,0,.12)}
-.intro .go{display:block;width:100%;margin-top:8px;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--acc);font:800 22px "Big Shoulders Display",sans-serif;cursor:pointer}
-.intro .go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.intro .go{display:block;width:100%;margin-top:8px;min-height:52px;border:0;border-radius:12px;background:var(--yes);color:#fff;font:800 22px "Big Shoulders Display",sans-serif;cursor:pointer}
+.intro .go:focus-visible{outline:3px solid var(--yes);outline-offset:2px}
 .hide{display:none!important}
 </style>
 <section class="intro" id="intro">
@@ -77,7 +77,7 @@ header p{margin:6px 0 0;color:var(--mut);font-size:15px}
 .controls{display:flex;gap:20px;justify-content:center;align-items:center;margin:22px 0 4px}
 .btn{width:68px;height:68px;border-radius:50%;border:0;font-size:24px;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .btn:active{transform:scale(.93)}
-.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn:focus-visible{outline:3px solid var(--yes);outline-offset:3px}
 .btn.n{background:var(--no)}.btn.y{background:var(--yes)}
 .btn.s{width:48px;height:48px;font-size:18px;background:rgba(255,255,255,.14);color:var(--chalk);box-shadow:none}
 .btn[disabled]{opacity:.3;cursor:default}
@@ -93,27 +93,28 @@ header p{margin:6px 0 0;color:var(--mut);font-size:15px}
 .result{display:none;width:min(92vw,440px);margin:16px auto 0;background:var(--card);color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 16px 34px rgba(0,0,0,.28)}
 .result.on{display:block;animation:rise .4s ease-out}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}
-.rtop{display:flex;gap:16px;align-items:center;padding:24px 22px 18px;background:var(--acc)}
-.badge{flex:none;width:76px;height:76px;border-radius:50%;background:var(--ink);color:var(--acc);display:grid;place-items:center;font-size:26px;font-weight:800;border:4px solid #fff}
-.kick{font-size:13px;font-weight:600;color:#3a3a1e}
+.rtop{display:flex;gap:16px;align-items:center;padding:24px 22px 18px;background:#000;color:#fff}
+.badge{flex:none;width:76px;height:76px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-size:26px;font-weight:800;border:4px solid #fff}
+.kick{font-size:13px;font-weight:600;color:#bbb}
 .cn{font-size:clamp(30px,8vw,40px);line-height:1;font-weight:800;margin:2px 0 0}
 .rbody{padding:18px 22px 22px}
-.rbody h3{font-size:13px;font-weight:600;color:#5b6b60;margin:16px 0 4px;letter-spacing:.2px}
+.rbody h3{font-size:13px;font-weight:600;color:#555;margin:16px 0 4px;letter-spacing:.2px}
 .rbody h3:first-child{margin-top:0}
 .rbody p{margin:0;font-size:16px}
 .nt{margin-top:8px!important;font-weight:600}
 #renn{margin-top:0!important}
-.ex{font-size:14px!important;color:#5b6b60;margin-bottom:8px!important}
-.tm{font-size:15px!important;color:#3d4a41;margin-bottom:6px!important}
-.asof{font-size:13px;color:#5b6b60;margin-top:14px!important}
+.ex{font-size:14px!important;color:#555;margin-bottom:8px!important}
+.tm{font-size:15px!important;color:#333;margin-bottom:6px!important}
+.asof{font-size:13px;color:#555;margin-top:14px!important}
 .l5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 10px}
-.l5 div{background:#eef0e8;border-radius:10px;padding:8px 4px;text-align:center;line-height:1.15}
+.l5 div{background:#eee;border-radius:10px;padding:8px 4px;text-align:center;line-height:1.15}
 .l5 b{display:block;font:800 18px "Big Shoulders Display",sans-serif}
-.l5 span{font-size:12px;color:#5b6b60;white-space:nowrap}
+.l5 span{font-size:12px;color:#555;white-space:nowrap}
 .again{display:block;width:100%;margin-top:18px;min-height:48px;border:0;border-radius:12px;background:var(--ink);color:var(--chalk);font:700 18px "Big Shoulders Display",sans-serif;cursor:pointer}
-.share{background:var(--acc);color:var(--ink)}
+.share{background:var(--yes);color:#fff}
+#again{background:var(--no);color:#fff}
 .shmsg{margin:10px 0 0;font-size:15px;line-height:1.4;word-break:break-word;user-select:all;-webkit-user-select:all}
-.again:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.again:focus-visible{outline:3px solid var(--yes);outline-offset:2px}
 </style>
 <div class="result" id="result" aria-live="polite">
   <div class="rtop"><div class="badge" id="rb"></div><div><div class="kick">Your team is</div><div class="cn" id="rn"></div><div class="kick" id="rd"></div></div></div>
