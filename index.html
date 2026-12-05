@@ -166,8 +166,10 @@ function tieRound(){st.i=0;st.ts={};st.tq=st.cand.map(t=>({t,q:RES[t][st.rd]}))}
 function afterTie(){const m=Math.max(...st.cand.map(t=>st.ts[t]||0));st.cand=st.cand.filter(t=>(st.ts[t]||0)==m);
   if(st.cand.length==1||st.rd>=RES[1].length-1)startSup(st.cand[Math.floor(Math.random()*st.cand.length)]);else{st.rd++;tieRound()}}
 function startSup(t){st.type=t;st.stage='sup';st.i=0;st.ans=[]}
+let pushed=0;
+function push(){try{history.pushState({n:hist.length},'');pushed++}catch(e){}}
 function step(a){
-  hist.push(JSON.stringify(st));
+  hist.push(JSON.stringify(st));push();
   if(st.stage=='test'){if(a)st.sc[D.test[st.i].t]=(st.sc[D.test[st.i].t]||0)+1;st.i++;if(st.i>=D.test.length)afterTest()}
   else if(st.stage=='tie'){if(a)st.ts[st.tq[st.i].t]=(st.ts[st.tq[st.i].t]||0)+1;st.i++;if(st.i>=st.tq.length)afterTie()}
   else{st.ans.push(a);st.i++;if(st.i>=D.sup[st.type].q.length)st.stage='done'}
@@ -205,7 +207,12 @@ function drag(el){
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 }
 bY.onclick=()=>answer(true);bN.onclick=()=>answer(false);
-bU.onclick=()=>{if(busy||!hist.length)return;st=JSON.parse(hist.pop());render()};
+function undo(){if(busy||!hist.length)return false;st=JSON.parse(hist.pop());render();return true}
+bU.onclick=()=>{if(busy||!hist.length)return;if(pushed>0)history.back();else undo()};
+window.addEventListener('popstate',()=>{pushed=Math.max(0,pushed-1);
+  if(undo())return;
+  const intro=document.getElementById('intro');if(!intro.classList.contains('hide')){return}
+  res.classList.remove('on');deck.classList.add('hide');ctr.classList.add('hide');intro.classList.remove('hide');window.scrollTo(0,0)});
 document.getElementById('reset').onclick=()=>{if(!busy)init()};
 document.getElementById('again').onclick=init;
 const LINK='https://myeflclub.com/';
@@ -217,7 +224,7 @@ document.getElementById('share').onclick=async()=>{
   m.textContent=txt+' '+LINK;m.hidden=false;
 };
 document.addEventListener('keydown',e=>{if(!document.getElementById('intro').classList.contains('hide'))return;if(e.key=='ArrowRight')answer(true);else if(e.key=='ArrowLeft')answer(false)});
-document.getElementById('go').onclick=()=>{document.getElementById('intro').classList.add('hide');deck.classList.remove('hide');ctr.classList.remove('hide');init()};
+document.getElementById('go').onclick=()=>{push();document.getElementById('intro').classList.add('hide');deck.classList.remove('hide');ctr.classList.remove('hide');init()};
 }
 </script>
 </body>
