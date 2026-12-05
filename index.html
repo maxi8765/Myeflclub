@@ -189,7 +189,7 @@ bY.onclick=()=>answer(true);bN.onclick=()=>answer(false);
 bU.onclick=()=>{if(busy||!hist.length)return;st=JSON.parse(hist.pop());render()};
 document.getElementById('reset').onclick=()=>{if(!busy)init()};
 document.getElementById('again').onclick=init;
-const LINK='https://maxi8765.github.io/myeflclub/';
+const LINK='https://myeflclub.com/';
 document.getElementById('share').onclick=async()=>{
   const name=match(),txt=`My team is ${name}. We're both Type ${st.type}, ${TN[st.type]}. Find your EFL club:`,m=document.getElementById('shmsg');
   m.hidden=true;
