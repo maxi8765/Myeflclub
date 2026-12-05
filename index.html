@@ -44,6 +44,12 @@ header p{margin:6px 0 0;color:var(--mut);font-size:15px}
 .intro{width:min(92vw,440px);margin:16px auto 0;background:var(--card);color:var(--ink);border-radius:22px;padding:26px 24px 24px;box-shadow:0 16px 34px rgba(0,0,0,.28);position:relative;overflow:hidden}
 .intro h2{font:800 clamp(30px,8vw,38px)/1.02 "Big Shoulders Display",Impact,sans-serif;margin:0 0 12px}
 .intro p{margin:0 0 12px;font-size:16px}
+.intro h3{font:800 24px/1.05 "Big Shoulders Display",Impact,sans-serif;margin:18px 0 8px}
+.pyr{list-style:none;margin:0 0 12px;padding:0}
+.pyr li{margin:0 auto 6px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.06);font-size:15px;line-height:1.35}
+.pyr li b{display:block;font:800 18px "Big Shoulders Display",sans-serif}
+.pyr li:nth-child(1){width:70%}.pyr li:nth-child(2){width:80%}.pyr li:nth-child(3){width:90%}.pyr li:nth-child(4){width:100%}
+.pyr li.efl{background:rgba(0,0,0,.12)}
 .intro .go{display:block;width:100%;margin-top:8px;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--acc);font:800 22px "Big Shoulders Display",sans-serif;cursor:pointer}
 .intro .go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hide{display:none!important}
@@ -53,6 +59,15 @@ header p{margin:6px 0 0;color:var(--mut);font-size:15px}
   <p>A football club is for life. You can change your job, your house and your haircut. You cannot change your club.</p>
   <p>Most people pick badly. They follow the club that just signed a player from their country, or the one with a manager from home, or whoever won on the weekend. The player is sold in January. The manager is sacked by March. The weekend's winners lose the next five.</p>
   <p>None of that is a reason to commit to a club. So this app ignores it. It asks a series of questions that profile you psychologically, so we can match you with the right club from the 72 in the English Football League.</p>
+  <h3>The EFL pyramid</h3>
+  <p>English football is a pyramid. Clubs move up and down it every season depending on where they finish.</p>
+  <ul class="pyr">
+    <li><b>Premier League</b>20 clubs. Not part of the EFL, and not on offer here.</li>
+    <li class="efl"><b>Championship</b>24 clubs. The top two go up, plus the winner of a play-off between 3rd and 6th. The bottom three go down.</li>
+    <li class="efl"><b>League One</b>24 clubs. The top two go up, plus the winner of a play-off between 3rd and 6th. The bottom four go down.</li>
+    <li class="efl"><b>League Two</b>24 clubs. The top three go up, plus the winner of a play-off between 4th and 7th. The bottom two drop out of the league into the National League.</li>
+  </ul>
+  <p>Below that, non-league football carries on for several more levels. The club you are matched with will not stay where it is.</p>
   <button class="go" id="go">Start</button>
   <span class="stripe"></span>
 </section>
