@@ -104,6 +104,15 @@ header p{margin:6px 0 0;color:var(--mut);font-size:15px}
 .btn.n{background:var(--no)}.btn.y{background:var(--yes)}
 .btn.s{width:48px;height:48px;font-size:18px;background:rgba(255,255,255,.14);color:var(--chalk);box-shadow:none}
 .btn[disabled]{opacity:.3;cursor:default}
+
+body.quiz{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+body.quiz header{padding:10px 16px 0}
+body.quiz .logo{width:36px;height:36px;margin-bottom:4px}
+body.quiz h1{font-size:clamp(22px,6vw,30px)}
+body.quiz header p{margin-top:2px;font-size:13px}
+body.quiz .deck{flex:1 1 auto;height:auto;min-height:0;max-height:440px;margin-top:10px}
+body.quiz .controls{margin:12px 0 0;flex:none}
+body.quiz .q{font-size:clamp(24px,min(8.5vw,5.2vh),42px)}
 </style>
 <div class="controls hide" id="controls">
   <button class="btn s" id="undo" aria-label="Undo">↶</button>
@@ -175,6 +184,7 @@ function cardBody(){
   return `<div class="q">${esc(q)}</div>`;
 }
 function render(){
+  document.body.classList.toggle('quiz',st.stage!='done');
   const hint=document.getElementById('hint');hint.classList.toggle('hide',st.stage=='done');
   if(st.stage=='done'){showResult();return}
   res.classList.remove('on');deck.style.display='';ctr.style.display='';
@@ -241,7 +251,7 @@ bU.onclick=()=>{if(busy||!hist.length)return;if(pushed>0)history.back();else und
 window.addEventListener('popstate',()=>{pushed=Math.max(0,pushed-1);
   if(undo())return;
   const intro=document.getElementById('intro');if(!intro.classList.contains('hide')){return}
-  res.classList.remove('on');deck.classList.add('hide');ctr.classList.add('hide');intro.classList.remove('hide');document.getElementById('hint').classList.add('hide');window.scrollTo(0,0)});
+  res.classList.remove('on');deck.classList.add('hide');ctr.classList.add('hide');intro.classList.remove('hide');document.body.classList.remove('quiz');document.getElementById('hint').classList.add('hide');window.scrollTo(0,0)});
 document.getElementById('reset').onclick=()=>{if(!busy)init()};
 document.getElementById('again').onclick=init;
 const LINK='https://myeflclub.com/';
@@ -253,7 +263,7 @@ document.getElementById('share').onclick=async()=>{
   m.textContent=txt+' '+LINK;m.hidden=false;
 };
 document.addEventListener('keydown',e=>{if(!document.getElementById('intro').classList.contains('hide'))return;if(e.key=='ArrowRight')answer(true);else if(e.key=='ArrowLeft')answer(false)});
-document.getElementById('home').onclick=e=>{e.preventDefault();if(busy)return;hist=[];st=null;res.classList.remove('on');deck.classList.add('hide');ctr.classList.add('hide');document.getElementById('hint').classList.add('hide');document.getElementById('intro').classList.remove('hide');window.scrollTo(0,0)};
+document.getElementById('home').onclick=e=>{e.preventDefault();if(busy)return;hist=[];st=null;res.classList.remove('on');deck.classList.add('hide');ctr.classList.add('hide');document.getElementById('hint').classList.add('hide');document.getElementById('intro').classList.remove('hide');document.body.classList.remove('quiz');window.scrollTo(0,0)};
 document.getElementById('go').onclick=()=>{push();document.getElementById('intro').classList.add('hide');deck.classList.remove('hide');ctr.classList.remove('hide');init()};
 }
 </script>
