@@ -209,11 +209,12 @@ function afterTest(){
 function tieRound(){st.i=0;st.ts={};st.tq=st.cand.map(t=>({t,q:RES[t][st.rd]}))}
 function afterTie(){const m=Math.max(...st.cand.map(t=>st.ts[t]||0));st.cand=st.cand.filter(t=>(st.ts[t]||0)==m);
   if(st.cand.length==1||st.rd>=RES[1].length-1)startSup(st.cand[Math.floor(Math.random()*st.cand.length)]);else{st.rd++;tieRound()}}
-const FILT=[['bnq',c=>c.bn],['protq',c=>c.own>=3],['fanq',c=>c.own==0]];
+const OWNQ=['bnq','protq','fanq'];
 function nk(){return Math.max(1,Math.ceil(Math.log2(st.list.length)))}
-function nextFilter(){while(st.f<FILT.length){const [q,fn]=FILT[st.f],y=st.list.filter(n=>fn(D.clubs[n]));if(y.length&&y.length<st.list.length){st.stage=q;return}st.f++}
-  st.i=0;st.ans=[];st.stage=st.list.length>1?'sup':'done'}
-function afterGrp(){st.list=D.sup[st.type][st.grp].order.slice();st.f=0;nextFilter()}
+function ownScore(){const o=st.own;return 1+(o.bnq?2:0)+(o.protq?2:0)-(o.fanq?1:0)}
+function afterGrp(){st.own={};st.stage='bnq'}
+function afterOwn(){const L=D.sup[st.type][st.grp].order,u=ownScore(),d=n=>Math.abs(D.clubs[n].own-u),m=Math.min(...L.map(d));
+  st.list=L.filter(n=>d(n)==m);st.i=0;st.ans=[];st.stage=st.list.length>1?'sup':'done'}
 function startSup(t){st.type=t;st.stage='obs';st.i=0;st.ans=[]}
 let pushed=0;
 function push(){try{history.pushState({n:hist.length},'');pushed++}catch(e){}}
@@ -225,7 +226,7 @@ function step(a){
     if(st.stage=='obs'){if(a)st.grp='lo';else{st.stage='tix';return}}
     else st.grp=a?'pl':(S.ch.order.length?'ch':'lo');
     afterGrp()}
-  else if(st.stage=='bnq'||st.stage=='protq'||st.stage=='fanq'){const fn=FILT[st.f][1];st.list=st.list.filter(n=>!!fn(D.clubs[n])==a);st.f++;nextFilter()}
+  else if(OWNQ.includes(st.stage)){st.own[st.stage]=a;const k=OWNQ.indexOf(st.stage);if(k<2)st.stage=OWNQ[k+1];else afterOwn()}
   else{st.ans.push(a);st.i++;if(st.i>=nk())st.stage='done'}
 }
 function match(){const L=st.list;let t=0;st.ans.forEach((a,i)=>{if(a)t+=1<<i});return L[t%L.length]}
