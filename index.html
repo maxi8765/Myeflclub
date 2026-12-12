@@ -244,7 +244,7 @@ function showResult(){
   document.getElementById('rd').textContent=DIVN[c.d];
   document.getElementById('rdesc').textContent=c.desc;
   document.getElementById('rfacts').innerHTML=[['Nickname',c.nick],['Mascot',c.mascot],['Rivals',c.rivals],['Song',c.song]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('');
-  document.getElementById('renn').textContent=`You are Type ${st.type}w${st.wing}, ${TN[st.type]}, with a ${INST[st.inst]} instinct. ${name} ${c.wing==st.wing&&c.inst==st.inst?'are exactly the same.':`are Type ${st.type}w${c.wing}, ${INST[c.inst]}.`}`;
+  document.getElementById('renn').textContent=`You are Type ${st.type}w${st.wing}, ${TN[st.type]}, with a ${INST[st.inst]} instinct. ${name} are Type ${st.type}w${c.wing} with a ${INST[c.inst]} instinct: ${c.wing==st.wing&&c.inst==st.inst?'an exact match.':c.wing==st.wing?'same type and wing, different instinct.':c.inst==st.inst?'same type and instinct, different wing.':'same type, different wing and instinct.'}`;
   document.getElementById('rtm').textContent=TM[st.type];
   document.getElementById('rennw').textContent=name+': '+c.ennw;
   document.getElementById('rbest').textContent=c.best;
