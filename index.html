@@ -161,7 +161,7 @@ body.quiz .q{font-size:clamp(24px,min(8.5vw,5.2vh),42px)}
   <div class="rtop"><div class="badge" id="rb"></div><div><div class="kick">Your team is</div><div class="cn" id="rn"></div><div class="kick" id="rd"></div></div></div>
   <div class="rbody">
     <h3>The club</h3><p id="rdesc"></p><dl class="facts" id="rfacts"></dl>
-    <h3>Enneagram</h3><p class="ex">The Enneagram is a personality model that sorts people into nine types according to what drives them. You were typed by the first part of the quiz. Your wing is the neighbouring type you lean towards, and your instinct is what drives you most: self-preservation, social life or one-to-one intensity.</p><p class="nt" id="renn"></p><p class="tm" id="rtm"></p><p id="rennw"></p>
+    <h3>Enneagram</h3><p class="ex">The Enneagram is a personality model that sorts people into nine types according to what drives them. You were typed by the first part of the quiz, then matched to a club of the type that pairs best with yours. Your instinct is what drives you most: self-preservation, social life or one-to-one intensity.</p><p class="nt" id="renn"></p><p class="tm" id="rtm"></p><p id="rennw"></p>
     <h3>Best ever</h3><p id="rbest"></p>
     <h3>Recent results</h3>
     <div class="l5" id="r5"></div>
@@ -188,7 +188,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const RES={"1": ["Do you correct people's grammar, even in your head?", "Do you notice spelling mistakes on menus and signs?"], "2": ["Do you offer to help before anyone asks?", "Do you notice who hasn't said thank you?"], "3": ["Do you dress differently depending on who you're meeting?", "Do you feel restless without a goal?"], "4": ["Do you feel nostalgic for things that never happened?", "Do you keep things nobody else would understand keeping?"], "5": ["Do you read the manual before using anything?", "Do you know more about some things than you let on?"], "6": ["Do you test people before you trust them?", "Do you ask for a second opinion?"], "7": ["Do you start hobbies more often than you finish them?", "Do you book the next holiday before this one's over?"], "8": ["Do you enjoy an argument more than you admit?", "Do people find you intimidating?"], "9": ["Do you lose track of time doing nothing in particular?", "Do you agree with whoever spoke last?"]};
 function init(){st={stage:'test',i:0,sc:{},cand:null,type:null,ans:[]};hist=[];render()}
 function cardBody(){
-  const q=st.stage=='test'?D.test[st.i].q:st.stage=='tie'?st.tq[st.i].q:st.stage=='tix'?D.tix:st.stage=='obs'?D.obs:st.stage=='bnq'?D.bnq:st.stage=='protq'?D.protq:st.stage=='fanq'?D.fanq:st.stage=='ruleq'?D.ruleq:D.sup[st.type].pool[st.i];
+  const q=st.stage=='test'?D.test[st.i].q:st.stage=='tie'?st.tq[st.i].q:st.stage=='tix'?D.tix:st.stage=='obs'?D.obs:st.stage=='bnq'?D.bnq:st.stage=='protq'?D.protq:st.stage=='fanq'?D.fanq:st.stage=='ruleq'?D.ruleq:D.sup[st.ct].pool[st.i];
   return `<div class="q">${esc(q)}</div>`;
 }
 function render(){
@@ -214,11 +214,13 @@ const OWNQ=['bnq','protq','fanq','ruleq'];
 function nk(){return Math.max(1,Math.ceil(Math.log2(st.list.length)))}
 function ownScore(){const o=st.own;return 1+(o.bnq?2:0)+(o.protq?2:0)-(o.fanq?1:0)}
 function afterGrp(){st.own={};st.stage='bnq'}
-function afterOwn(){const L=D.sup[st.type][st.grp].order,u=ownScore(),d=n=>{const c=D.clubs[n];return((c.wing!=st.wing)+(c.inst!=st.inst))*10+Math.abs(c.own-u)+(c.rb!=(st.own.ruleq?1:0))},m=Math.min(...L.map(d));
+function afterOwn(){const L=D.sup[st.ct][st.grp].order,u=ownScore(),d=n=>{const c=D.clubs[n];return((c.wing!=st.cw)+(c.inst!=st.inst))*10+Math.abs(c.own-u)+(c.rb!=(st.own.ruleq?1:0))},m=Math.min(...L.map(d));
   st.list=L.filter(n=>d(n)==m);st.i=0;st.ans=[];st.stage=st.list.length>1?'sup':'done'}
 const INST={sp:'self-preservation',so:'social',sx:'one-to-one'};
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function startSup(t){st.type=t;const A=adjusted(),n=[t%9+1,(t+7)%9+1],mw=Math.max(...n.map(x=>A[x]));st.wing=pick(n.filter(x=>A[x]==mw));
+const PAIR={1:[3],2:[3],3:[1,2],4:[6],5:[5],6:[4,8],7:[9],8:[6],9:[7]};
+function lean(A,L){const m=Math.max(...L.map(x=>A[x]));return pick(L.filter(x=>A[x]==m))}
+function startSup(t){st.type=t;const A=adjusted(),nb=x=>[x%9+1,(x+7)%9+1];st.wing=lean(A,nb(t));st.ct=lean(A,PAIR[t]);st.cw=nb(st.ct)[st.wing==t%9+1?0:1];
   const ks=['sp','so','sx'],mi=Math.max(...ks.map(x=>st.sc[x]||0));st.inst=pick(ks.filter(x=>(st.sc[x]||0)==mi));st.stage='obs';st.i=0;st.ans=[]}
 let pushed=0;
 function push(){try{history.pushState({n:hist.length},'');pushed++}catch(e){}}
@@ -226,7 +228,7 @@ function step(a){
   hist.push(JSON.stringify(st));push();
   if(st.stage=='test'){if(a)st.sc[D.test[st.i].t]=(st.sc[D.test[st.i].t]||0)+1;st.i++;if(st.i>=D.test.length)afterTest()}
   else if(st.stage=='tie'){if(a)st.ts[st.tq[st.i].t]=(st.ts[st.tq[st.i].t]||0)+1;st.i++;if(st.i>=st.tq.length)afterTie()}
-  else if(st.stage=='tix'||st.stage=='obs'){const S=D.sup[st.type];
+  else if(st.stage=='tix'||st.stage=='obs'){const S=D.sup[st.ct];
     if(st.stage=='obs'){if(a)st.grp='lo';else{st.stage='tix';return}}
     else st.grp=a?'pl':(S.ch.order.length?'ch':'lo');
     afterGrp()}
@@ -244,9 +246,9 @@ function showResult(){
   document.getElementById('rd').textContent=DIVN[c.d];
   document.getElementById('rdesc').textContent=c.desc;
   document.getElementById('rfacts').innerHTML=[['Nickname',c.nick],['Mascot',c.mascot],['Rivals',c.rivals],['Song',c.song]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('');
-  document.getElementById('renn').textContent=(()=>{const w=c.wing==st.wing,n=c.inst==st.inst,ty=`Type ${st.type}${w?'w'+st.wing:''}`,m=['type'].concat(w?['wing']:[],n?['instinct']:[]);
-    return `You are ${ty}, ${TN[st.type]}. ${name} are ${ty}${n?` with a ${INST[c.inst]} instinct`:''}: same ${m.length<3?m.join(' and '):m.slice(0,-1).join(', ')+' and '+m[m.length-1]}.`})();
-  document.getElementById('rtm').textContent=TM[st.type];
+  document.getElementById('renn').textContent=(()=>{const n=c.inst==st.inst,ct=st.ct,cl=`Type ${ct}`;
+    return `You are Type ${st.type}, ${TN[st.type]}. ${name} are ${cl}, ${TN[ct]}${n?`, with the same ${INST[c.inst]} instinct as you`:''}. ${ct==st.type?`Type ${ct} is the best partner for another Type ${ct}`:`Type ${ct} is the best partner for a Type ${st.type}`}.`})();
+  document.getElementById('rtm').textContent=TM[st.ct];
   document.getElementById('rennw').textContent=name+': '+c.ennw;
   document.getElementById('rbest').textContent=c.best;
   const yrs=['21/22','22/23','23/24','24/25','25/26'],od=n=>{n=+n;return n+(n%100>10&&n%100<14?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))};
@@ -279,7 +281,7 @@ document.getElementById('reset').onclick=()=>{if(!busy)init()};
 document.getElementById('again').onclick=init;
 const LINK='https://myeflclub.com/';
 document.getElementById('share').onclick=async()=>{
-  const name=match(),txt=`My team is ${name}. We're both Type ${st.type}, ${TN[st.type]}. Find your English football club:`,m=document.getElementById('shmsg');
+  const name=match(),txt=`My team is ${name}. They're Type ${st.ct}, the best partner for my Type ${st.type}. Find your English football club:`,m=document.getElementById('shmsg');
   m.hidden=true;
   try{if(navigator.share){await navigator.share({title:'Find Your English Football Club',text:txt,url:LINK});return}}catch(e){if(e&&e.name=='AbortError')return}
   try{await navigator.clipboard.writeText(txt+' '+LINK);m.textContent='Copied. Paste it wherever you like.';m.hidden=false;return}catch(e){}
