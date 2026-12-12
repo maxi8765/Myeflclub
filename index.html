@@ -225,14 +225,16 @@ const SC=[[0.6, 0.7, 1.0, 0.1, 0.5, 0.8, 0.3, 0.2, 0.9], [0.7, 0.4, 1.0, 0.3, 0.
 // How much friction someone wants, from 0 (none) to 5 (plenty), decides how well their club's type pairs with theirs.
 // 0 and 5 use the tuned best and worst picks (LOVE, HATE); 1 to 4 step through the types in between, best first.
 const FRQ=[D.lhq,"Do you enjoy a heated argument over dinner?","Would you rather be with someone who disagrees with you than someone who always agrees?","Do you get bored when everything goes smoothly?","Have you ever started a debate just for fun?"];
-const FRW=['the best match','a strong match','a good match with a bit of spark','a lively match','a challenging match','the most challenging match'];
+// Said with certainty: the quiz knows what you need.
+const FRWHY=['since you want an easy life','since you like things mostly smooth','since a little spark suits you','since you don’t mind a few sparks','since you like a bit of an edge','since you need a bit of friction'];
+const FRW=['the best match','a strong match','a good match','a lively match','a challenging match','the most challenging match'];
 function frictionPick(t,f){
   if(f<=0)return wpick(LOVE[t]);
   if(f>=FRQ.length)return wpick(HATE[t]);
   const r=SC[t-1],order=[1,2,3,4,5,6,7,8,9].sort((x,y)=>r[y-1]-r[x-1]),k=Math.round(f/FRQ.length*8),v=r[order[k]-1];
   return pick(order.filter(x=>r[x-1]==v));
 }
-function pairLine(){const f=st.fr,t=st.type,ct=st.ct,who=ct==t?`another Type ${t}`:`a Type ${t}`;return `Type ${ct} is ${FRW[Math.max(0,Math.min(5,f))]} for ${who}`+(f>=4?', which should keep things interesting':'')}
+function pairLine(){const f=st.fr,t=st.type,ct=st.ct,who=ct==t?`another Type ${t}`:`a Type ${t}`;const k=Math.max(0,Math.min(5,f));return `Type ${ct} is ${FRW[k]} for ${who}, ${FRWHY[k]}`}
 function wpick(o){let r=Math.random(),k;for(k in o){r-=o[k];if(r<0)return+k}return+k}
 function lean(A,L){const m=Math.max(...L.map(x=>A[x]));return pick(L.filter(x=>A[x]==m))}
 function startSup(t){st.type=t;const A=adjusted(),nb=x=>[x%9+1,(x+7)%9+1];st.wing=lean(A,nb(t));
