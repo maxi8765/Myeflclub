@@ -161,7 +161,7 @@ body.quiz .q{font-size:clamp(24px,min(8.5vw,5.2vh),42px)}
   <div class="rtop"><div class="badge" id="rb"></div><div><div class="kick">Your team is</div><div class="cn" id="rn"></div><div class="kick" id="rd"></div></div></div>
   <div class="rbody">
     <h3>The club</h3><p id="rdesc"></p><dl class="facts" id="rfacts"></dl>
-    <h3>Enneagram</h3><p class="ex">The Enneagram is a personality model that sorts people into nine types according to what drives them. You were typed by the first part of the quiz, then matched to a club of the type that pairs best with yours, or the most challenging if you like a bit of friction. Your instinct is what drives you most: self-preservation, social life or one-to-one intensity.</p><p class="nt" id="renn"></p><p class="tm" id="rtm"></p><p id="rennw"></p>
+    <h3>Enneagram</h3><p class="ex">The Enneagram is a personality model that sorts people into nine types according to what drives them. You were typed by the first part of the quiz, then matched to a club whose type pairs with yours as smoothly or as roughly as you like: the best match if you want an easy life, through to the most challenging if you enjoy plenty of friction. Your instinct is what drives you most: self-preservation, social life or one-to-one intensity.</p><p class="nt" id="renn"></p><p class="tm" id="rtm"></p><p id="rennw"></p>
     <h3>Best ever</h3><p id="rbest"></p>
     <h3>Recent results</h3>
     <div class="l5" id="r5"></div>
@@ -188,7 +188,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const RES={"1": ["Do you correct people's grammar, even in your head?", "Do you notice spelling mistakes on menus and signs?"], "2": ["Do you offer to help before anyone asks?", "Do you notice who hasn't said thank you?"], "3": ["Do you dress differently depending on who you're meeting?", "Do you feel restless without a goal?"], "4": ["Do you feel nostalgic for things that never happened?", "Do you keep things nobody else would understand keeping?"], "5": ["Do you read the manual before using anything?", "Do you know more about some things than you let on?"], "6": ["Do you test people before you trust them?", "Do you ask for a second opinion?"], "7": ["Do you start hobbies more often than you finish them?", "Do you book the next holiday before this one's over?"], "8": ["Do you enjoy an argument more than you admit?", "Do people find you intimidating?"], "9": ["Do you lose track of time doing nothing in particular?", "Do you agree with whoever spoke last?"]};
 function init(){st={stage:'test',i:0,sc:{},cand:null,type:null,ans:[]};hist=[];render()}
 function cardBody(){
-  const q=st.stage=='test'?D.test[st.i].q:st.stage=='tie'?st.tq[st.i].q:st.stage=='tix'?D.tix:st.stage=='obs'?D.obs:st.stage=='bnq'?D.bnq:st.stage=='protq'?D.protq:st.stage=='fanq'?D.fanq:st.stage=='ruleq'?D.ruleq:st.stage=='lh'?D.lhq:D.sup[st.ct].pool[st.i];
+  const q=st.stage=='test'?D.test[st.i].q:st.stage=='tie'?st.tq[st.i].q:st.stage=='tix'?D.tix:st.stage=='obs'?D.obs:st.stage=='bnq'?D.bnq:st.stage=='protq'?D.protq:st.stage=='fanq'?D.fanq:st.stage=='ruleq'?D.ruleq:st.stage=='fr'?FRQ[st.i]:D.sup[st.ct].pool[st.i];
   return `<div class="q">${esc(q)}</div>`;
 }
 function render(){
@@ -222,18 +222,28 @@ const INST={sp:'self-preservation',so:'social',sx:'one-to-one'};
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 const LOVE={1:{3:1},2:{3:1},3:{1:.5,2:.5},4:{6:1},5:{6:1},6:{8:1},7:{9:1},8:{6:1},9:{7:1}},HATE={1:{4:1},2:{5:1},3:{8:1},4:{1:.17,7:.83},5:{2:.94,4:.06},6:{2:.73,9:.27},7:{4:1},8:{1:.55,3:.45},9:{8:.44,9:.56}};
 const SC=[[0.6, 0.7, 1.0, 0.1, 0.5, 0.8, 0.3, 0.2, 0.9], [0.7, 0.4, 1.0, 0.3, 0.1, 0.5, 0.8, 0.6, 0.9], [1.0, 1.0, 0.9, 0.2, 0.7, 0.6, 0.9, 0.1, 0.8], [0.1, 0.3, 0.2, 0.6, 0.2, 1.0, 0.1, 0.8, 0.7], [0.5, 0.1, 0.7, 0.2, 1.0, 0.9, 0.8, 0.7, 0.6], [0.8, 0.5, 0.6, 1.0, 0.9, 0.8, 0.7, 1.0, 0.5], [0.3, 0.8, 0.9, 0.1, 0.8, 0.7, 0.6, 0.5, 1.0], [0.2, 0.6, 0.1, 0.8, 0.7, 1.0, 0.5, 0.4, 0.3], [0.9, 0.9, 0.8, 0.7, 0.6, 0.5, 1.0, 0.3, 0.1]];
-function pairLine(){const t=st.type,ct=st.ct,r=SC[t-1],v=r[ct-1],x=st.lh?Math.min(...r):Math.max(...r),who=ct==t?`another Type ${t}`:`a Type ${t}`;return `Type ${ct} is ${v==x?'the':'one of the'} ${st.lh?'most challenging':'best'} match${v==x?'':'es'} for ${who}`+(st.lh?', which should keep things interesting':'')}
+// How much friction someone wants, from 0 (none) to 5 (plenty), decides how well their club's type pairs with theirs.
+// 0 and 5 use the tuned best and worst picks (LOVE, HATE); 1 to 4 step through the types in between, best first.
+const FRQ=[D.lhq,"Do you enjoy a heated argument over dinner?","Would you rather be with someone who disagrees with you than someone who always agrees?","Do you get bored when everything goes smoothly?","Have you ever started a debate just for fun?"];
+const FRW=['the best match','a strong match','a good match with a bit of spark','a lively match','a challenging match','the most challenging match'];
+function frictionPick(t,f){
+  if(f<=0)return wpick(LOVE[t]);
+  if(f>=FRQ.length)return wpick(HATE[t]);
+  const r=SC[t-1],order=[1,2,3,4,5,6,7,8,9].sort((x,y)=>r[y-1]-r[x-1]),k=Math.round(f/FRQ.length*8),v=r[order[k]-1];
+  return pick(order.filter(x=>r[x-1]==v));
+}
+function pairLine(){const f=st.fr,t=st.type,ct=st.ct,who=ct==t?`another Type ${t}`:`a Type ${t}`;return `Type ${ct} is ${FRW[Math.max(0,Math.min(5,f))]} for ${who}`+(f>=4?', which should keep things interesting':'')}
 function wpick(o){let r=Math.random(),k;for(k in o){r-=o[k];if(r<0)return+k}return+k}
 function lean(A,L){const m=Math.max(...L.map(x=>A[x]));return pick(L.filter(x=>A[x]==m))}
 function startSup(t){st.type=t;const A=adjusted(),nb=x=>[x%9+1,(x+7)%9+1];st.wing=lean(A,nb(t));
-  const ks=['sp','so','sx'],mi=Math.max(...ks.map(x=>st.sc[x]||0));st.inst=pick(ks.filter(x=>(st.sc[x]||0)==mi));st.stage='lh';st.i=0;st.ans=[]}
+  const ks=['sp','so','sx'],mi=Math.max(...ks.map(x=>st.sc[x]||0));st.inst=pick(ks.filter(x=>(st.sc[x]||0)==mi));st.stage='fr';st.i=0;st.fr=0;st.ans=[]}
 let pushed=0;
 function push(){try{history.pushState({n:hist.length},'');pushed++}catch(e){}}
 function step(a){
   hist.push(JSON.stringify(st));push();
   if(st.stage=='test'){if(a)st.sc[D.test[st.i].t]=(st.sc[D.test[st.i].t]||0)+1;st.i++;if(st.i>=D.test.length)afterTest()}
   else if(st.stage=='tie'){if(a)st.ts[st.tq[st.i].t]=(st.ts[st.tq[st.i].t]||0)+1;st.i++;if(st.i>=st.tq.length)afterTie()}
-  else if(st.stage=='lh'){st.lh=a;st.ct=wpick((a?HATE:LOVE)[st.type]);const t=st.type,nb=x=>[x%9+1,(x+7)%9+1];st.cw=nb(st.ct)[st.wing==t%9+1?0:1];st.stage='obs'}
+  else if(st.stage=='fr'){if(a)st.fr++;st.i++;if(st.i<FRQ.length)return;st.ct=frictionPick(st.type,st.fr);const t=st.type,nb=x=>[x%9+1,(x+7)%9+1];st.cw=nb(st.ct)[st.wing==t%9+1?0:1];st.stage='obs'}
   else if(st.stage=='tix'||st.stage=='obs'){
     if(st.stage=='obs'){if(a)st.grp='lo';else{st.stage='tix';return}}
     else st.grp=a?'pl':'ch';
